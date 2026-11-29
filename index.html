@@ -6,7 +6,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#12141a">
+<meta name="theme-color" content="#f6f8fc">
+<script>try{if(localStorage.getItem('lc-theme')!=='dark')document.documentElement.classList.add('light')}catch(e){document.documentElement.classList.add('light')}</script>
 <title>LiteCast — Lightweight Screen &amp; Camera Recorder</title>
 <style>
 :root{--bg:#0e1015;--panel:#161920;--panel2:#1d212b;--line:#2a2f3b;--text:#e9ebf1;--mut:#97a0b1;--acc:#4f8cff;--rec:#ff4d4f;--ok:#2fbf71;--warn:#f5a524}
@@ -287,6 +288,62 @@ body.vnochat .vside{display:none}body.vnochat .vmain{grid-template-columns:1fr}
   header.top .tb span{display:none}
 }
 @media(max-width:800px){.vmain{padding:0 8px 6px}.pb{height:40px;padding:0 12px;font-size:13px}}
+/* ================= light theme (default) ================= */
+html.light{--bg:#f6f8fc;--panel:#ffffff;--panel2:#eef1f6;--line:#dadce0;--text:#1f1f1f;--mut:#5f6368;--acc:#1a73e8;color-scheme:light}
+html.light body{background:var(--bg)}
+html.light a,html.light .hlink{color:#1a73e8}
+html.light .btn:hover{border-color:#c4c7c5;background:#e8eaed}
+html.light .btn.pri:hover{background:#1765cc}
+html.light .btn.on{color:#0b57d0;border-color:#1a73e8}
+html.light .cb,html.light .pb{background:#e9edf3;color:#1f1f1f}
+html.light .cb:hover,html.light .pb:hover{filter:none;background:#dde3ea}
+html.light .cb.off{background:#ea4335;color:#fff}
+html.light .cb.on,html.light .pb.on{background:#c2e7ff;color:#001d35}
+html.light body.isrec .cb.recb{background:#ea4335;color:#fff}
+html.light .cb.liveb{background:#1e8e3e;color:#fff}
+html.light body.islive .cb.liveb{background:#ea4335;color:#fff}
+html.light .cb.sm{background:transparent}
+html.light .cb.sm:hover{background:#e8eaed}
+html.light .cb.sm.on{background:#c2e7ff;color:#001d35}
+html.light .cb:disabled{background:#eef1f6}
+html.light .tiles button{background:#fff}
+html.light .tiles button:hover{border-color:#c4c7c5}
+html.light .tiles button.on{background:#e8f0fe;border-color:#1a73e8;color:#0b57d0}
+html.light .big.gorec{background:#fff;color:#1a73e8;border:1px solid #dadce0}
+html.light .big.gorec:hover{background:#f1f5fe}
+html.light .big.golive:hover{background:#1765cc}
+html.light .ptabs button.on,html.light .snav button.on{background:#e8f0fe;color:#0b57d0}
+html.light .snav button:hover{background:#eef1f6}
+html.light .cpanel,html.light .vside,html.light .mbox{box-shadow:0 1px 3px rgba(60,64,67,.15),0 4px 12px rgba(60,64,67,.12)}
+html.light .mbox{border-color:transparent}
+html.light .modal{background:rgba(32,33,36,.45)}
+html.light .chip{background:#fce8e6;color:#c5221f}
+html.light .chatlog b{color:#1a73e8}
+html.light .students span.hand,html.light .vhand{border-color:#f9ab00;color:#b06000}
+html.light .students span.talk{border-color:#34a853;color:#137333}
+html.light .students span .mini{background:#e8eaed;color:#1f1f1f}
+html.light .students span .mini:hover{background:#dadce0}
+html.light .lvl,html.light .vmeter{background:#e0e3e7}
+html.light .pill.ok{color:#137333;border-color:#a8dab5}
+html.light .pill.warn{color:#b06000;border-color:#fdd663}
+html.light .mutedbar{background:#fef7e0;border-color:#f9ab00;color:#8a5a00}
+html.light .apkbar{background:#e6f4ea;border-color:#a8dab5}
+html.light #ovEnable,html.light #vJoin{background:rgba(255,255,255,.9);color:var(--text)}
+html.light #vMsgOv{background:rgba(255,255,255,.88);color:var(--text)}
+html.light #ovCd{background:rgba(0,0,0,.35)}
+html.light #toast div{background:#323232;border-color:#323232;color:#fff}
+html.light .vstage .vfs{background:rgba(255,255,255,.85)}
+html.light .sharebox{background:#f1f5fe}
+html.light .stuscreen video,html.light .item{border-color:var(--line)}
+/* appearance picker */
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,170px));gap:12px}
+.themes button{border:2px solid var(--line);border-radius:14px;padding:8px;cursor:pointer;background:var(--panel);color:var(--text);display:flex;flex-direction:column;gap:8px;align-items:stretch;font-size:13.5px}
+.themes button.on{border-color:var(--acc)}
+.themes .sw{height:70px;border-radius:9px;display:flex;align-items:flex-end;justify-content:center;gap:5px;padding:8px}
+.themes .sw i{width:16px;height:16px;border-radius:50%}
+.themes .sw.l{background:#f6f8fc;border:1px solid #dadce0}.themes .sw.l i{background:#e9edf3}
+.themes .sw.d{background:#0e1015}.themes .sw.d i{background:#3c4043}
+.themes .sw i.r{background:#ea4335}
 </style>
 </head>
 <body>
@@ -384,6 +441,7 @@ body.vnochat .vside{display:none}body.vnochat .vmain{grid-template-columns:1fr}
       <button data-s="q">📦 Quality &amp; size</button>
       <button data-s="save">💾 Saving</button>
       <button data-s="live">📡 Live class</button>
+      <button data-s="look">🎨 Appearance</button>
       <button data-s="keys">⌨ Shortcuts</button>
     </nav>
     <div class="spanes" id="side">
@@ -474,6 +532,15 @@ body.vnochat .vside{display:none}body.vnochat .vmain{grid-template-columns:1fr}
           <div class="row"><label>Public address</label><input type="text" id="publicUrl" class="grow" placeholder="https://msakkary-blip.github.io/litecast/"></div>
           <div class="hint">Used to build the student link when you open LiteCast from a file on your PC.</div>
         </details>
+      </section>
+
+      <section class="spane" data-s="look">
+        <div class="flabel">Theme</div>
+        <div class="themes" id="themePick">
+          <button data-t="light"><span class="sw l"><i></i><i></i><i class="r"></i></span>Light</button>
+          <button data-t="dark"><span class="sw d"><i></i><i></i><i class="r"></i></span>Dark</button>
+        </div>
+        <div class="hint">The floating camera window and the video area stay dark so your slides and face look natural.</div>
       </section>
 
       <section class="spane" data-s="keys">
@@ -1843,6 +1910,11 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   $('#vChatBtn').onclick=()=>B.classList.contains('vnochat')?vOn():(B.classList.add('vnochat'),$('#vChatBtn').classList.remove('on'));
   $('#vChatClose').onclick=()=>{B.classList.add('vnochat');$('#vChatBtn').classList.remove('on')};
   if(innerWidth<800)B.classList.add('vnochat');else $('#vChatBtn').classList.add('on');
+  const H=document.documentElement,meta=document.querySelector('meta[name=theme-color]');
+  const setTheme=t=>{H.classList.toggle('light',t!=='dark');try{localStorage.setItem('lc-theme',t)}catch(e){}
+    if(meta)meta.content=t==='dark'?'#12141a':'#f6f8fc';$$('#themePick button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))};
+  setTheme(H.classList.contains('light')?'light':'dark');
+  $('#themePick').onclick=e=>{const b=e.target.closest('[data-t]');if(b)setTheme(b.dataset.t)};
   try{updateUi()}catch(e){}
 })();
 </script>
