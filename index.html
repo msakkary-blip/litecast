@@ -344,6 +344,34 @@ html.light .stuscreen video,html.light .item{border-color:var(--line)}
 .themes .sw.l{background:#f6f8fc;border:1px solid #dadce0}.themes .sw.l i{background:#e9edf3}
 .themes .sw.d{background:#0e1015}.themes .sw.d i{background:#3c4043}
 .themes .sw i.r{background:#ea4335}
+/* ---------------- whiteboard ---------------- */
+#board{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:#2a2d33;color:#e9ebf1;user-select:none;-webkit-user-select:none}
+#board.show{display:flex}
+.bbar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;padding:5px 8px;background:#1b1e24;border-bottom:1px solid #2f3440}
+.bgrp{display:flex;align-items:center;gap:3px;padding:0 7px;border-right:1px solid #333845}
+.bgrp.nob{border-right:0}
+.bb{border:0;background:transparent;color:#e9ebf1;min-width:38px;height:38px;border-radius:9px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;white-space:nowrap}
+.bb svg{width:21px;height:21px;flex:none}
+.bb:hover{background:#2b303b}
+.bb.on{background:#8ab4f8;color:#202124}
+.bb:disabled{opacity:.35;cursor:not-allowed;background:transparent}
+.bb.cls{background:#3c4043;padding:0 13px;font-weight:600}
+.bb.cls:hover{background:#ea4335;color:#fff}
+.bsw{width:24px;height:24px;border-radius:50%;border:2px solid #4a505c;cursor:pointer;padding:0;flex:none}
+.bsw.on{outline:2px solid #8ab4f8;outline-offset:2px;border-color:#fff}
+#bColor{width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer;border-radius:50%}
+.bsz i{display:block;border-radius:50%;background:currentColor}
+.bpg{font-variant-numeric:tabular-nums;font-size:13px;min-width:46px;text-align:center}
+#bBg{width:auto;background:#262a33;border:1px solid #363c48;color:#e9ebf1;border-radius:8px;padding:6px 6px;font-size:12.5px;height:34px}
+.bsp{flex:1}
+.bstat{font-size:12px;font-weight:700;padding:4px 10px;border-radius:14px;background:#b42318;color:#fff;margin-right:8px;display:none;white-space:nowrap}
+.bstat.show{display:inline-block}
+.barea{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#bCanvas{display:block;box-shadow:0 4px 28px rgba(0,0,0,.45);touch-action:none;cursor:crosshair;background:#fff}
+#bCanvas.t-text{cursor:text}#bCanvas.t-laser{cursor:none}#bCanvas.t-erase{cursor:cell}
+#bText{position:absolute;display:none;margin:0;border:1.5px dashed #4f8cff;outline:none;padding:0;resize:none;overflow:hidden;background:rgba(255,255,255,.55);font-family:"Segoe UI",system-ui,sans-serif;line-height:1.25;white-space:pre;z-index:2;min-width:40px}
+#bText.dark{background:rgba(0,0,0,.35)}
+@media(max-width:1000px){.bb{min-width:34px;height:34px;padding:0 6px}.bgrp{padding:0 4px}.bb .bl{display:none}}
 </style>
 </head>
 <body>
@@ -424,6 +452,7 @@ html.light .stuscreen video,html.light .item{border-color:var(--line)}
     <button class="cb inses recb" id="recBtn" title="Start / stop recording (Alt+R)"><i class="d"></i><span id="recLbl">Record</span></button>
     <button class="cb inses" id="pauseBtn" disabled title="Pause / resume (Alt+P)"></button>
     <button class="cb" id="pipBtn" title="Keep your camera on top of every app"></button>
+    <button class="cb" id="boardBtn" title="Whiteboard — write and draw for your students (Alt+B)"></button>
     <button class="cb inses liveb" id="liveBtn" title="Teach live — students join with a link (Alt+L)"></button>
   </div>
   <div class="cr">
@@ -544,7 +573,9 @@ html.light .stuscreen video,html.light .item{border-color:var(--line)}
       </section>
 
       <section class="spane" data-s="keys">
-        <div class="kbd keys"><div><b>Alt</b>+<b>R</b> start / stop recording</div><div><b>Alt</b>+<b>P</b> pause / resume</div><div><b>Alt</b>+<b>C</b> show / hide camera</div><div><b>Alt</b>+<b>M</b> mute / unmute</div><div><b>Alt</b>+<b>L</b> go live / end class</div></div>
+        <div class="kbd keys"><div><b>Alt</b>+<b>R</b> start / stop recording</div><div><b>Alt</b>+<b>P</b> pause / resume</div><div><b>Alt</b>+<b>C</b> show / hide camera</div><div><b>Alt</b>+<b>M</b> mute / unmute</div><div><b>Alt</b>+<b>L</b> go live / end class</div><div><b>Alt</b>+<b>B</b> open / close the whiteboard</div></div>
+        <div class="flabel" style="margin-top:14px">On the whiteboard</div>
+        <div class="kbd keys"><div><b>P</b> pen · <b>H</b> highlighter · <b>E</b> eraser · <b>K</b> laser</div><div><b>T</b> text · <b>L</b> line · <b>A</b> arrow · <b>G</b> graph axes</div><div><b>R</b> rectangle · <b>O</b> ellipse (hold <b>Shift</b> = square / circle / straight)</div><div><b>Ctrl</b>+<b>Z</b> undo · <b>Ctrl</b>+<b>Y</b> redo · <b>Delete</b> clear page</div><div><b>N</b> new page · <b>PgUp</b>/<b>PgDn</b> change page · <b>Ctrl</b>+<b>V</b> paste a picture · <b>Esc</b> close</div></div>
       </section>
     </div>
   </div>
@@ -611,6 +642,52 @@ html.light .stuscreen video,html.light .item{border-color:var(--line)}
   </footer>
 </div>
 
+<div id="board" aria-label="Whiteboard">
+  <div class="bbar">
+    <div class="bgrp" id="bTools">
+      <button class="bb" data-tool="pen" title="Pen (P)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20l1.2-4.3L16.5 4.4a2 2 0 0 1 2.8 0l.3.3a2 2 0 0 1 0 2.8L8.3 18.8z"/><path d="M14.5 6.4l3.1 3.1"/></svg></button>
+      <button class="bb" data-tool="hl" title="Highlighter (H)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 14l-3 3v3h3l3-3"/><path d="M9 14l7.5-9.5 3 3L12 17z"/><path d="M3 21h8" stroke-width="3" stroke="#f5d300"/></svg></button>
+      <button class="bb" data-tool="erase" title="Eraser (E)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 20h12"/><path d="M4.6 14.6l9.2-9.2a2 2 0 0 1 2.8 0l3 3a2 2 0 0 1 0 2.8L11 19.8a1 1 0 0 1-.7.2H7.4a1 1 0 0 1-.7-.3l-2.1-2.1a2 2 0 0 1 0-3z"/><path d="M9 10l5 5"/></svg></button>
+      <button class="bb" data-tool="laser" title="Laser pointer (K)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ff3b30"/><circle cx="12" cy="12" r="9" fill="none" stroke="#ff3b30" stroke-opacity=".45" stroke-width="2"/></svg></button>
+      <button class="bb" data-tool="text" title="Text (T)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></button>
+      <button class="bb" data-tool="line" title="Line (L) — hold Shift for straight angles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5"/></svg></button>
+      <button class="bb" data-tool="arrow" title="Arrow (A) — hold Shift for straight angles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5M10 5h9v9"/></svg></button>
+      <button class="bb" data-tool="axes" title="Graph axes (G) — drag from the top-left to the bottom-right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v16h16M3 5l2-2 2 2M19 17l2 2-2 2"/></svg></button>
+      <button class="bb" data-tool="rect" title="Rectangle (R) — hold Shift for a square"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="12" rx="1"/></svg></button>
+      <button class="bb" data-tool="ellipse" title="Ellipse (O) — hold Shift for a circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></svg></button>
+    </div>
+    <div class="bgrp" id="bColors"></div>
+    <div class="bgrp" id="bSizes">
+      <button class="bb bsz" data-size="3" title="Thin"><i style="width:5px;height:5px"></i></button>
+      <button class="bb bsz" data-size="6" title="Medium"><i style="width:9px;height:9px"></i></button>
+      <button class="bb bsz" data-size="12" title="Thick"><i style="width:14px;height:14px"></i></button>
+    </div>
+    <div class="bgrp">
+      <button class="bb" id="bUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button class="bb" id="bRedo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+      <button class="bb" id="bClear" title="Clear this page (Delete) — Undo brings it back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+    </div>
+    <div class="bgrp">
+      <button class="bb" id="bPrev" title="Previous page (Page Up)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="bpg" id="bPage">1 / 1</span>
+      <button class="bb" id="bNext" title="Next page (Page Down)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="bb" id="bAdd" title="New page (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="bl">Page</span></button>
+      <button class="bb" id="bDel" title="Delete this page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h8l4 4v14H6z"/><path d="M9.5 14h5"/></svg></button>
+    </div>
+    <div class="bgrp">
+      <select id="bBg" title="Page background"><option value="white">⬜ Plain</option><option value="grid">▦ Graph paper</option><option value="lines">☰ Lined</option><option value="chalk">🟩 Chalkboard</option></select>
+      <button class="bb" id="bShot" title="Copy what is on your screen (e.g. the current slide) onto a new page, then write on it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 21h8M12 17v4"/><path d="M8 13l3-4 2 3 1.5-2 2 3" stroke-linecap="round"/></svg><span class="bl">Draw on screen</span></button>
+      <button class="bb" id="bPic" title="Put a picture on a new page (you can also paste one with Ctrl+V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span class="bl">Picture</span></button>
+      <button class="bb" id="bSave" title="Save the board pages as pictures (PNG)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="bl">Save</span></button>
+      <button class="bb" id="bFs" title="Full screen board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <span class="bsp"></span>
+    <span class="bstat" id="bStat"></span>
+    <button class="bb cls" id="bClose" title="Close the board and go back to your screen (Esc). Your pages are kept.">✕ Close board</button>
+  </div>
+  <div class="barea" id="bArea"><canvas id="bCanvas" width="1920" height="1080"></canvas><textarea id="bText" spellcheck="false"></textarea></div>
+  <input type="file" id="bFile" accept="image/*" hidden>
+</div>
 <div id="toast"></div>
 <div id="hid"></div>
 
@@ -727,6 +804,7 @@ const cap={active:false,direct:false,vtrack:null,stream:null,micGain:null,extra:
 const live={active:false,peer:null,viewers:new Map(),waiting:new Map(),admitted:new Set(),blocked:new Set(),locked:false,att:new Map(),chat:[],t0:0,compact:false,view:'cam'};
 const elapsed=()=>rec.active?rec.acc+(rec.paused?0:performance.now()-rec.t0):0;
 let pipWin=null;
+const board={open:false};
 
 /* ---------------- drawing ---------------- */
 function camRect(W,H){
@@ -761,9 +839,20 @@ function placeholder(W,H,text){
   for(let y=0;y<H;y+=g){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
   ctx.fillStyle='#6b7486';ctx.font=`${Math.round(H/26)}px Segoe UI,system-ui`;ctx.textAlign='center';ctx.fillText(text,W/2,H/2);
 }
+function drawCamOverlay(W,H,onBoard){
+  const showCam=(S.mode==='screencam'||(onBoard&&S.mode==='cam'))&&camSrc&&S.camVisible&&!(cap.active&&cap.direct);
+  if(!showCam||(S.mode==='screencam'&&S.camStyle==='bubble'&&cap.active))return;
+  const r=camRect(W,H);
+  ctx.save();shapePath(r);ctx.clip();
+  if(!drawCover(camSrc,r.x,r.y,r.w,r.h,S.mirror)){ctx.fillStyle='#222';ctx.fill()}
+  ctx.restore();
+  shapePath(r);ctx.lineWidth=Math.max(2,H/240);ctx.strokeStyle='rgba(255,255,255,.95)';ctx.stroke();
+  if(S.mode==='screencam'&&S.camStyle==='bubble'&&!cap.active){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(r.x,r.y+r.h-22,r.w,22);ctx.fillStyle='#fff';ctx.font='12px Segoe UI';ctx.textAlign='center';ctx.fillText('floating bubble',r.x+r.w/2,r.y+r.h-7)}
+}
 function draw(){
   const W=stage.width,H=stage.height;
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  if(board.open&&!(cap.active&&cap.direct)){drawBoardFrame(W,H);drawCamOverlay(W,H,true);return}
   if(S.mode==='cam'&&cap.override&&cap.override.img){drawContain(cap.override,W,H);return}
   if(S.mode==='cam'){
     if(!(camSrc&&S.camVisible&&drawCover(camSrc,0,0,W,H,S.mirror))) placeholder(W,H,camSrc?'Camera hidden':'Camera preview');
@@ -771,15 +860,7 @@ function draw(){
   }
   const mainSrc=(cap.override&&cap.override.img)?cap.override:scrSrc;
   if(!(mainSrc&&drawContain(mainSrc,W,H))) placeholder(W,H,'Your screen appears here after you press Start');
-  const showCam=S.mode==='screencam'&&camSrc&&S.camVisible&&!(cap.active&&cap.direct);
-  if(showCam&&!(S.camStyle==='bubble'&&cap.active)){
-    const r=camRect(W,H);
-    ctx.save();shapePath(r);ctx.clip();
-    if(!drawCover(camSrc,r.x,r.y,r.w,r.h,S.mirror)){ctx.fillStyle='#222';ctx.fill()}
-    ctx.restore();
-    shapePath(r);ctx.lineWidth=Math.max(2,H/240);ctx.strokeStyle='rgba(255,255,255,.95)';ctx.stroke();
-    if(S.camStyle==='bubble'&&!cap.active){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(r.x,r.y+r.h-22,r.w,22);ctx.fillStyle='#fff';ctx.font='12px Segoe UI';ctx.textAlign='center';ctx.fillText('floating bubble',r.x+r.w/2,r.y+r.h-7)}
-  }
+  drawCamOverlay(W,H,false);
 }
 
 /* ---------------- tick ---------------- */
@@ -787,6 +868,7 @@ let lastUi=0;
 function onTick(){
   if(camSrc)camSrc.idle=!S.camVisible||(S.mode==='screencam'&&S.camStyle==='bubble'&&cap.active&&!NATIVE);
   if(scrSrc&&scrSrc.poll)scrSrc.poll();
+  rememberScreen(performance.now());
   if(!document.hidden||cap.active) draw();
   if(cap.active&&!cap.direct&&cap.vtrack&&cap.vtrack.requestFrame&&!(rec.active&&rec.paused&&!live.active)) cap.vtrack.requestFrame();
   const n=performance.now();
@@ -1169,7 +1251,7 @@ function buildPip(){
     d.body.className='panel '+S.shape+(S.mirror?' mirror':'')+(live.compact?' compact':'');
     d.body.innerHTML=`<div class="ph">${pcam?'<video class="pcam" id="pv" autoplay muted playsinline></video>':''}
       <div class="phx"><div class="prow"><span class="dot"></span><span class="t" id="pt">00:00</span><span class="pill" id="plive">● LIVE · <span id="pcount">0</span></span><span id="palert"></span></div>
-      <div class="prow"><button id="prec" class="r">● Rec</button><button id="ppause">⏸</button><button id="pmic">🎙</button>${S.mode!=='screen'?'<button id="pcam">🎥</button>':''}<button id="pcomp" title="Show / hide the class list">${live.compact?'▾':'▴'}</button>${pcam?'<button id="ponly" title="Back to camera only">🎥 only</button>':''}</div></div></div>
+      <div class="prow"><button id="prec" class="r">● Rec</button><button id="ppause">⏸</button><button id="pmic">🎙</button>${S.mode!=='screen'?'<button id="pcam">🎥</button>':''}<button id="pboard" title="Whiteboard (opens in the LiteCast window)">🖊</button><button id="pcomp" title="Show / hide the class list">${live.compact?'▾':'▴'}</button>${pcam?'<button id="ponly" title="Back to camera only">🎥 only</button>':''}</div></div></div>
       <div class="pbody">
         <div class="sec" id="pwaitSec"><div class="sh">🚪 Waiting room<span class="sp"></span><button data-act="admitall">Admit all</button></div><div id="pwait"></div></div>
         <div class="sec"><div class="sh">👥 Students<span class="sp"></span><button data-act="muteall">🔇 all</button></div><div id="pstud"></div></div>
@@ -1184,7 +1266,7 @@ function buildPip(){
   }else{
     d.body.className=(cam?'cam ':'nocam ')+S.shape+(S.mirror?' mirror':'')+(live.active?' live':'');
     d.body.innerHTML=(cam?'<video id="pv" autoplay muted playsinline></video><div class="off" id="poff">camera hidden</div>':'')+
-     `<div class="bar"><span class="dot"></span><span class="t" id="pt">00:00</span><button id="prec" class="r">● Rec</button><button id="ppause">⏸</button><button id="pmic">🎙</button>${cam?'<button id="pcam">🎥</button>':''}${live.active?'<button id="ppeople" title="Open the class panel (students, chat, waiting room)">👥 <span id="pppl"></span></button>':''}</div><div id="pcd"></div>`;
+     `<div class="bar"><span class="dot"></span><span class="t" id="pt">00:00</span><button id="prec" class="r">● Rec</button><button id="ppause">⏸</button><button id="pmic">🎙</button>${cam?'<button id="pcam">🎥</button>':''}<button id="pboard" title="Whiteboard (opens in the LiteCast window)">🖊</button>${live.active?'<button id="ppeople" title="Open the class panel (students, chat, waiting room)">👥 <span id="pppl"></span></button>':''}</div><div id="pcd"></div>`;
     if(live.active)d.getElementById('ppeople').onclick=()=>setPipView('panel');
     if(cam){const v=d.getElementById('pv');v.srcObject=camStream;v.play().catch(()=>{})}
   }
@@ -1192,6 +1274,7 @@ function buildPip(){
   d.getElementById('ppause').onclick=togglePause;
   d.getElementById('pmic').onclick=toggleMic;
   const pc=d.getElementById('pcam');if(pc)pc.onclick=toggleCam;
+  const pbd=d.getElementById('pboard');if(pbd)pbd.onclick=()=>toggleBoard(true);
   renderPip();updateUi();
 }
 function pipChat(m){
@@ -1247,6 +1330,10 @@ function updateUi(){
   cbx($('#camToggle'),S.camVisible&&needCam()?'🎥':'🚫',S.camVisible?'Camera':'Camera off');$('#camToggle').disabled=!needCam();$('#camToggle').classList.toggle('off',!S.camVisible||!needCam());
   cbx($('#micToggle'),micMuted||!S.micOn?'🔇':'🎙',micMuted?'Muted':S.micOn?'Mic':'Mic off');$('#micToggle').classList.toggle('off',micMuted||!S.micOn);
   cbx($('#pipBtn'),'⧉','Float');$('#pipBtn').classList.toggle('on',!!pipWin);
+  cbx($('#boardBtn'),'🖊','Board');$('#boardBtn').classList.toggle('on',board.open);
+  if(board.open){const st=$('#bStat'),on=rec.active||live.active;st.classList.toggle('show',on);
+    if(on)st.textContent=(live.active?'● LIVE · '+live.viewers.size+(live.viewers.size===1?' student':' students'):'')+(live.active&&rec.active?' · ':'')+(rec.active?(rec.paused?'⏸ ':'● REC ')+t:'');
+    const sb=$('#bShot');if(sb)sb.disabled=!(cap.active&&scrSrc)&&!board.away}
   if(!live.starting){cbx($('#liveBtn'),live.active?'⏹':'📡',live.active?'End class':'Go live')}
   {const B=document.body;B.classList.toggle('inses',!!(cap.active||rec.active||live.active||live.starting));B.classList.toggle('islive',!!live.active);B.classList.toggle('isrec',!!rec.active);
    if(window.lcPanel){if(live.active&&!updateUi.wasLive)lcPanel('people');if(!live.active&&updateUi.wasLive)lcPanel(null)}updateUi.wasLive=!!live.active}
@@ -1255,7 +1342,7 @@ function updateUi(){
   if(pipWin){const d=pipWin.document;d.body.classList.toggle('rec',rec.active);d.body.classList.toggle('paused',rec.paused);
     const q=id=>d.getElementById(id);if(q('pt'))q('pt').textContent=t;if(q('prec'))q('prec').textContent=rec.active?'■ Stop':'● Rec';
     if(q('ppause'))q('ppause').textContent=rec.paused?'▶':'⏸';if(q('pmic'))q('pmic').textContent=micMuted?'🔇':'🎙';
-    if(q('pcam'))q('pcam').textContent=S.camVisible?'🎥':'🚫';if(q('plive'))q('plive').classList.toggle('off2',!live.active);
+    if(q('pcam'))q('pcam').textContent=S.camVisible?'🎥':'🚫';if(q('pboard'))q('pboard').classList.toggle('on',board.open);if(q('plive'))q('plive').classList.toggle('off2',!live.active);
     if(q('pv')){const pv=q('pv');pv.style.visibility=S.camVisible?'visible':'hidden';if(camStream&&pv.srcObject!==camStream)pv.srcObject=camStream;if(S.camVisible&&pv.paused&&pv.srcObject)pv.play().catch(()=>{})}if(q('poff'))q('poff').style.display=S.camVisible?'none':'flex'}
 }
 const mbPerMin=()=>(S.vk+(S.micOn||S.sysAudio?S.ak:0))*1000/8*60/1048576;
@@ -1339,7 +1426,7 @@ $('#enableBtn').onclick=async()=>{ensureAudio();
 document.addEventListener('keydown',e=>{
   if(!e.altKey)return;const k=e.key.toLowerCase();
   if(k==='r'){e.preventDefault();rec.active?stopRec(true):startRec()}else if(k==='p'){e.preventDefault();togglePause()}
-  else if(k==='c'){e.preventDefault();toggleCam()}else if(k==='l'){e.preventDefault();$('#liveBtn').click()}else if(k==='m'){e.preventDefault();toggleMic()}
+  else if(k==='c'){e.preventDefault();toggleCam()}else if(k==='l'){e.preventDefault();$('#liveBtn').click()}else if(k==='m'){e.preventDefault();toggleMic()}else if(k==='b'){e.preventDefault();toggleBoard()}
 });
 $('#joinBtn').onclick=()=>{
   const v=prompt('Paste the class link (or the class ID) your teacher sent:');if(!v)return;
@@ -1860,6 +1947,303 @@ function viewerMain(classId,iceParam){
 }
 
 /* ---------------- boot ---------------- */
+
+/* =====================================================================
+   WHITEBOARD  — drawn straight into the video students see and the recording
+   ===================================================================== */
+const BW=1920,BH=1080;
+const BGCOL={white:'#ffffff',grid:'#ffffff',lines:'#ffffff',chalk:'#1f3a2e'};
+const BCOLORS=['#111111','#1a56db','#e02424','#0e9f6e','#ff8a00','#7e3af2','#ffffff'];
+const mkCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+Object.assign(board,{tool:'pen',color:'#111111',size:6,pages:[],cur:0,drawing:null,laser:[],raf:0,away:null,awayT:0,dirty:false,told:false});
+board.ink=mkCanvas(BW,BH);board.ictx=board.ink.getContext('2d');
+board.live=mkCanvas(BW,BH);board.lctx=board.live.getContext('2d');
+board.bgc=mkCanvas(BW,BH);board.bctx=board.bgc.getContext('2d',{alpha:false});
+board.out=$('#bCanvas');board.octx=board.out.getContext('2d',{alpha:false});
+const bpg=()=>board.pages[board.cur];
+const isLightCol=c=>{const m=/^#([0-9a-f]{6})$/i.exec(c);if(!m)return false;const n=parseInt(m[1],16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>170};
+const newPage=(bg,img)=>({bg:bg||'white',img:img||null,items:[],redo:[]});
+board.pages.push(newPage());
+
+/* ---- painting ---- */
+function paintBg(c,p){
+  c.fillStyle=BGCOL[p.bg]||'#fff';c.fillRect(0,0,BW,BH);
+  if(p.bg==='grid'){
+    for(let x=0;x<=BW;x+=40){c.fillStyle=x%200===0?'#b9cbe3':'#e1e9f4';c.fillRect(x,0,x%200===0?2:1,BH)}
+    for(let y=0;y<=BH;y+=40){c.fillStyle=y%200===0?'#b9cbe3':'#e1e9f4';c.fillRect(0,y,BW,y%200===0?2:1)}
+  }else if(p.bg==='lines'){
+    for(let y=96;y<BH;y+=54){c.fillStyle='#cfdcec';c.fillRect(0,y,BW,2)}
+    c.fillStyle='#f2b8b8';c.fillRect(150,0,2,BH);
+  }
+  if(p.img){const iw=p.img.width,ih=p.img.height,sc=Math.min(BW/iw,BH/ih),w=iw*sc,h=ih*sc;
+    if(p.bg==='chalk'){c.fillStyle='#1f3a2e';c.fillRect(0,0,BW,BH)}c.drawImage(p.img,(BW-w)/2,(BH-h)/2,w,h)}
+}
+function strokePts(c,pts){
+  c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+  if(pts.length<3){const q=pts[pts.length-1];c.lineTo(q[0]+.01,q[1]+.01);c.stroke();return}
+  for(let i=1;i<pts.length-1;i++){c.quadraticCurveTo(pts[i][0],pts[i][1],(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2)}
+  const l=pts[pts.length-1];c.lineTo(l[0],l[1]);c.stroke();
+}
+function arrowHead(c,x1,y1,x2,y2,w){
+  const a=Math.atan2(y2-y1,x2-x1),h=Math.max(16,w*4.5);
+  c.beginPath();c.moveTo(x2-h*Math.cos(a-.42),y2-h*Math.sin(a-.42));c.lineTo(x2,y2);c.lineTo(x2-h*Math.cos(a+.42),y2-h*Math.sin(a+.42));c.stroke();
+}
+function paintItem(c,it){
+  c.save();c.lineCap='round';c.lineJoin='round';c.strokeStyle=c.fillStyle=it.c||'#000';c.lineWidth=it.w||4;
+  const{x1,y1,x2,y2}=it;
+  switch(it.t){
+    case 'pen':strokePts(c,it.p);break;
+    case 'hl':c.globalAlpha=.36;strokePts(c,it.p);break;
+    case 'erase':c.globalCompositeOperation='destination-out';c.strokeStyle='#000';strokePts(c,it.p);break;
+    case 'line':c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();break;
+    case 'arrow':c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();arrowHead(c,x1,y1,x2,y2,it.w);break;
+    case 'axes':{const L=Math.min(x1,x2),R=Math.max(x1,x2),T=Math.min(y1,y2),B=Math.max(y1,y2);
+      c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(R,B);c.stroke();arrowHead(c,L,B,L,T,it.w);arrowHead(c,L,B,R,B,it.w);break}
+    case 'rect':c.strokeRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));break;
+    case 'ellipse':c.beginPath();c.ellipse((x1+x2)/2,(y1+y2)/2,Math.abs(x2-x1)/2||.5,Math.abs(y2-y1)/2||.5,0,0,Math.PI*2);c.stroke();break;
+    case 'text':c.font=`${it.fs}px "Segoe UI",system-ui,sans-serif`;c.textBaseline='top';it.s.split('\n').forEach((ln,i)=>c.fillText(ln,it.x,it.y+i*it.fs*1.25));break;
+  }
+  c.restore();
+}
+function paintInk(c,p){
+  c.clearRect(0,0,BW,BH);let from=0;
+  for(let i=p.items.length-1;i>=0;i--)if(p.items[i].t==='clear'){from=i+1;break}
+  for(let i=from;i<p.items.length;i++)paintItem(c,p.items[i]);
+}
+function renderBoard(){paintBg(board.bctx,bpg());paintInk(board.ictx,bpg());compose()}
+function compose(){
+  const o=board.octx;o.drawImage(board.bgc,0,0);o.drawImage(board.ink,0,0);o.drawImage(board.live,0,0);
+}
+function schedule(){if(board.raf)return;board.raf=requestAnimationFrame(()=>{board.raf=0;drawLive();compose();if(board.laser.length)schedule()})}
+function drawLive(){
+  const c=board.lctx;c.clearRect(0,0,BW,BH);
+  const d=board.drawing;
+  if(d&&d.it&&d.it.t!=='erase')paintItem(c,d.it);
+  if(board.laser.length){
+    const now=performance.now();board.laser=board.laser.filter(q=>now-q.t<650);
+    const L=board.laser;
+    if(L.length){
+      c.save();c.lineCap='round';c.lineJoin='round';
+      for(let i=1;i<L.length;i++){const a=1-(now-L[i].t)/650;c.strokeStyle=`rgba(255,40,40,${(a*.55).toFixed(3)})`;c.lineWidth=4+a*10;c.beginPath();c.moveTo(L[i-1].x,L[i-1].y);c.lineTo(L[i].x,L[i].y);c.stroke()}
+      const q=L[L.length-1];c.shadowColor='rgba(255,0,0,.9)';c.shadowBlur=22;c.fillStyle='#ff2d2d';c.beginPath();c.arc(q.x,q.y,11,0,Math.PI*2);c.fill();
+      c.shadowBlur=0;c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(q.x,q.y,4,0,Math.PI*2);c.fill();c.restore();
+    }
+  }
+}
+
+/* ---- the frame students see (called from draw()) ---- */
+function drawBoardFrame(W,H){
+  const p=bpg();ctx.fillStyle=p.img?'#ffffff':(BGCOL[p.bg]||'#fff');ctx.fillRect(0,0,W,H);
+  const sc=Math.min(W/BW,H/BH),w=BW*sc,h=BH*sc;
+  ctx.drawImage(board.out,(W-w)/2,(H-h)/2,w,h);
+}
+
+/* ---- pointer input ---- */
+const bc=board.out;
+const bPos=e=>{const r=bc.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*BW*10)/10,Math.round((e.clientY-r.top)/r.height*BH*10)/10]};
+const widthFor=t=>t==='hl'?board.size*4+14:t==='erase'?board.size*5+18:board.size;
+function constrain(it,shift){
+  if(!shift)return;const dx=it.x2-it.x1,dy=it.y2-it.y1;
+  if(it.t==='line'||it.t==='arrow'){const a=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4),r=Math.hypot(dx,dy);it.x2=it.x1+r*Math.cos(a);it.y2=it.y1+r*Math.sin(a)}
+  else{const m=Math.max(Math.abs(dx),Math.abs(dy));it.x2=it.x1+Math.sign(dx||1)*m;it.y2=it.y1+Math.sign(dy||1)*m}
+}
+bc.addEventListener('pointerdown',e=>{
+  if(board.drawing)return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  const p=bPos(e);
+  if(board.tool==='text'){e.preventDefault();startText(e,p);return}
+  if($('#bText').style.display==='block')commitText();
+  e.preventDefault();try{bc.setPointerCapture(e.pointerId)}catch{}
+  const tool=(e.pointerType==='pen'&&(e.button===5||(e.buttons&32)))?'erase':board.tool;
+  if(tool==='laser'){board.drawing={id:e.pointerId,laser:true};board.laser.push({x:p[0],y:p[1],t:performance.now()});schedule();return}
+  const it={t:tool,c:board.color,w:widthFor(tool)};
+  if(tool==='pen'||tool==='hl'||tool==='erase')it.p=[p];else{it.x1=it.x2=p[0];it.y1=it.y2=p[1]}
+  board.drawing={id:e.pointerId,it};
+  if(tool==='erase')eraseSeg(p,p,it.w);
+  schedule();
+});
+function eraseSeg(a,b,w){const c=board.ictx;c.save();c.globalCompositeOperation='destination-out';c.lineCap='round';c.lineWidth=w;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0]+.01,b[1]+.01);c.stroke();c.restore()}
+bc.addEventListener('pointermove',e=>{
+  const d=board.drawing;
+  if(board.tool==='laser'&&(!d||d.laser)){
+    if(e.pointerType!=='mouse'&&!d)return;
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of (evs.length?evs:[e])){const p=bPos(ev);board.laser.push({x:p[0],y:p[1],t:performance.now()})}
+    if(board.laser.length>80)board.laser.splice(0,board.laser.length-80);schedule();return;
+  }
+  if(!d||d.id!==e.pointerId||!d.it)return;
+  const it=d.it;
+  if(it.p){
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const ev of (evs.length?evs:[e])){
+      const p=bPos(ev),l=it.p[it.p.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<1.6)continue;
+      if(it.t==='erase')eraseSeg(l,p,it.w);it.p.push(p)}
+  }else{const p=bPos(e);it.x2=p[0];it.y2=p[1];constrain(it,e.shiftKey)}
+  schedule();
+});
+function endStroke(e){
+  const d=board.drawing;if(!d||d.id!==e.pointerId)return;board.drawing=null;
+  if(d.it){const it=d.it,pg=bpg();
+    const tiny=!it.p&&Math.hypot(it.x2-it.x1,it.y2-it.y1)<4;
+    if(!tiny){pg.items.push(it);pg.redo=[];if(it.t!=='erase')paintItem(board.ictx,it)}
+  }
+  schedule();bUi();
+}
+bc.addEventListener('pointerup',endStroke);bc.addEventListener('pointercancel',endStroke);
+bc.addEventListener('lostpointercapture',endStroke);
+bc.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---- text ---- */
+const bt=$('#bText');
+function startText(e,p){
+  if(bt.style.display==='block'){commitText();return}
+  const r=bc.getBoundingClientRect(),ar=$('#bArea').getBoundingClientRect(),k=r.width/BW,fs=24+board.size*4;
+  board.textAt={x:p[0],y:Math.max(0,p[1]-fs*.62),fs,c:board.color};
+  Object.assign(bt.style,{display:'block',left:(r.left-ar.left+board.textAt.x*k)+'px',top:(r.top-ar.top+board.textAt.y*k)+'px',fontSize:(fs*k)+'px',color:board.color,width:'60px',height:(fs*k*1.25+4)+'px'});
+  bt.classList.toggle('dark',isLightCol(board.color));
+  bt.value='';bt.focus();setTimeout(()=>{if(bt.style.display==='block')bt.focus()},0);
+}
+function fitText(){const k=bc.getBoundingClientRect().width/BW,fs=board.textAt?board.textAt.fs:40;bt.style.width='60px';bt.style.width=Math.max(60,bt.scrollWidth+12)+'px';const n=bt.value.split('\n').length;bt.style.height=(n*fs*k*1.25+4)+'px'}
+function commitText(){
+  if(bt.style.display!=='block')return;bt.style.display='none';if(document.activeElement===bt)bt.blur();
+  const s=bt.value.replace(/\s+$/,''),a=board.textAt;bt.value='';board.textAt=null;
+  if(!s||!a)return;
+  const it={t:'text',x:a.x+1,y:a.y+a.fs*.11,fs:a.fs,c:a.c,s};const pg=bpg();pg.items.push(it);pg.redo=[];paintItem(board.ictx,it);compose();bUi();
+}
+bt.addEventListener('input',fitText);
+bt.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){bt.value='';commitText()}else if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();commitText()}});
+bt.addEventListener('blur',()=>setTimeout(commitText,0));
+
+/* ---- page / history actions ---- */
+function bUndo(){commitText();const p=bpg();if(!p.items.length)return;p.redo.push(p.items.pop());renderBoard();bUi()}
+function bRedo(){const p=bpg();if(!p.redo.length)return;p.items.push(p.redo.pop());renderBoard();bUi()}
+function bClear(){commitText();const p=bpg();const last=p.items[p.items.length-1];if(!p.items.length||last.t==='clear')return;p.items.push({t:'clear'});p.redo=[];renderBoard();bUi();toast('Page cleared — press ↶ Undo (Ctrl+Z) to bring it back.',2600)}
+function goPage(i){commitText();board.cur=Math.max(0,Math.min(board.pages.length-1,i));renderBoard();bUi()}
+function addPage(bg,img){commitText();const cur=bpg();board.pages.splice(board.cur+1,0,newPage(img?'white':(bg||(cur.img?'white':cur.bg)),img));goPage(board.cur+1)}
+function delPage(){
+  const p=bpg(),used=p.items.some(x=>x.t!=='clear')||p.img;
+  if(used&&!confirm('Delete this page of the board?'))return;
+  if(board.pages.length===1){board.pages[0]=newPage(p.bg);goPage(0);return}
+  board.pages.splice(board.cur,1);goPage(Math.min(board.cur,board.pages.length-1));
+}
+function setTool(t){commitText();board.tool=t;bc.className='t-'+t;if(t!=='laser'){board.laser=[];schedule()}bUi()}
+function setColor(c){board.color=c;bUi()}
+function bUi(){
+  const p=bpg();
+  $$('#bTools [data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===board.tool));
+  $$('#bColors .bsw').forEach(b=>b.classList.toggle('on',b.dataset.c===board.color));
+  $('#bColor').value=/^#[0-9a-f]{6}$/i.test(board.color)?board.color:'#111111';
+  $$('#bSizes [data-size]').forEach(b=>{b.classList.toggle('on',+b.dataset.size===board.size);b.style.color=board.color==='#ffffff'?'#e9ebf1':board.color});
+  $('#bUndo').disabled=!p.items.length;$('#bRedo').disabled=!p.redo.length;
+  $('#bClear').disabled=!p.items.length||p.items[p.items.length-1].t==='clear';
+  $('#bPage').textContent=(board.cur+1)+' / '+board.pages.length;
+  $('#bPrev').disabled=board.cur===0;$('#bNext').disabled=board.cur>=board.pages.length-1;
+  $('#bBg').value=p.bg;
+  $('#bShot').disabled=!(cap.active&&scrSrc)&&!board.away;
+}
+function setBg(v){
+  const p=bpg();p.bg=v;
+  if(v==='chalk'&&/^#(111111|1a56db|7e3af2)$/i.test(board.color))board.color='#ffffff';
+  if(v!=='chalk'&&board.color==='#ffffff')board.color='#111111';
+  renderBoard();bUi();
+}
+
+/* ---- screen snapshot & pictures ---- */
+function rememberScreen(now){
+  // keeps a copy of the screen while LiteCast is NOT the active window (= your slides), so
+  // "Draw on screen" pressed inside LiteCast copies the slide, not LiteCast itself
+  if(!cap.active||!scrSrc||board.open||now-board.awayT<800||document.hasFocus())return;
+  const im=scrSrc.img;if(!im||!scrSrc.w)return;
+  if(!board.away||board.away.width!==scrSrc.w||board.away.height!==scrSrc.h)board.away=mkCanvas(scrSrc.w,scrSrc.h);
+  try{board.away.getContext('2d').drawImage(im,0,0);board.awayT=now}catch(e){}
+}
+function grabScreen(){
+  let c=null;
+  if(document.hasFocus()&&board.away)c=board.away;
+  else if(cap.active&&scrSrc&&scrSrc.img&&scrSrc.w){c=mkCanvas(scrSrc.w,scrSrc.h);c.getContext('2d').drawImage(scrSrc.img,0,0)}
+  if(!c){toast('Start your live class or recording first. Then <b>Draw on screen</b> copies what you are showing (e.g. a slide) onto a board page.',5500);return}
+  const copy=mkCanvas(c.width,c.height);copy.getContext('2d').drawImage(c,0,0);
+  addPage('white',copy);toast('Your screen is on a new page — write on it. Clear / eraser only remove your ink.',3500);
+}
+async function addPicture(blob){
+  try{const bm=await createImageBitmap(blob);const c=mkCanvas(bm.width,bm.height);c.getContext('2d').drawImage(bm,0,0);bm.close&&bm.close();addPage('white',c)}
+  catch(e){toast('Could not open that picture.')}
+}
+async function saveBoard(){
+  commitText();
+  const used=board.pages.map((p,i)=>[p,i]).filter(([p])=>p.img||p.items.some(x=>x.t!=='clear'));
+  if(!used.length)return toast('The board is empty — nothing to save yet.');
+  const ink=mkCanvas(BW,BH),ic=ink.getContext('2d');let n=0;
+  for(const [p,i] of used){
+    const c=mkCanvas(BW,BH),x=c.getContext('2d');paintBg(x,p);paintInk(ic,p);x.drawImage(ink,0,0);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    const name=`${safeName(S.title)}_board_${stamp()}_p${i+1}.png`;
+    if(NATIVE){try{await nativeSave(blob,name);n++}catch(e){toast('Could not save: '+e.message)}}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);n++;await sleep(350)}
+  }
+  toast(`Saved ${n} board page${n>1?'s':''} as picture${n>1?'s':''}${NATIVE?' in Downloads/LiteCast':''} ✔`,3000);
+}
+
+/* ---- open / close ---- */
+function fitBoard(){
+  if(!board.open)return;const a=$('#bArea'),aw=a.clientWidth-20,ah=a.clientHeight-20;if(aw<50||ah<50)return;
+  const k=Math.min(aw/BW,ah/BH);bc.style.width=Math.floor(BW*k)+'px';bc.style.height=Math.floor(BH*k)+'px';
+}
+function openBoard(fromPip){
+  if(board.open)return;board.open=true;$('#board').classList.add('show');fitBoard();renderBoard();bUi();updateUi();
+  if(fromPip){try{window.focus()}catch(e){}}
+  if(cap.active&&cap.direct){
+    let surf='';try{surf=displayStream.getVideoTracks()[0].getSettings().displaySurface||''}catch(e){}
+    if(surf&&surf!=='monitor')toast('⚠ You are sharing one window, so students cannot see this board. To use the board with the floating camera bubble, share your <b>Entire screen</b>.',8000);
+    else if(!board.told)toast('Students see the board because you are sharing your entire screen. <b>Esc</b> or ✕ closes it.',4500);
+  }else if((cap.active||live.active)&&!board.told)toast('🖊 Students now see the board. <b>Esc</b> or ✕ goes back to your screen — your pages stay here.',4500);
+  else if(!cap.active&&!board.told)toast('Tip: the board goes into your live class and recording automatically when you start one.',4500);
+  board.told=true;
+}
+function closeBoard(){
+  if(!board.open)return;commitText();board.open=false;board.drawing=null;board.laser=[];
+  $('#board').classList.remove('show');if(document.fullscreenElement===$('#board'))document.exitFullscreen().catch(()=>{});updateUi();
+}
+function toggleBoard(fromPip){board.open?closeBoard():openBoard(fromPip)}
+
+/* ---- toolbar wiring ---- */
+$('#bColors').innerHTML=BCOLORS.map(c=>`<button class="bsw" data-c="${c}" style="background:${c}" title="${c}"></button>`).join('')+'<input type="color" id="bColor" title="More colours">';
+$('#bColors').addEventListener('click',e=>{const b=e.target.closest('.bsw');if(b)setColor(b.dataset.c)});
+$('#bColor').addEventListener('input',e=>setColor(e.target.value.toLowerCase()));
+$('#bTools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b)setTool(b.dataset.tool)});
+$('#bSizes').addEventListener('click',e=>{const b=e.target.closest('[data-size]');if(b){board.size=+b.dataset.size;bUi()}});
+$('#bUndo').onclick=bUndo;$('#bRedo').onclick=bRedo;$('#bClear').onclick=bClear;
+$('#bPrev').onclick=()=>goPage(board.cur-1);$('#bNext').onclick=()=>goPage(board.cur+1);
+$('#bAdd').onclick=()=>addPage();$('#bDel').onclick=delPage;
+$('#bBg').onchange=e=>setBg(e.target.value);
+$('#bShot').onclick=grabScreen;
+$('#bPic').onclick=()=>$('#bFile').click();
+$('#bFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addPicture(f)};
+$('#bSave').onclick=saveBoard;
+$('#bFs').onclick=()=>{const el=$('#board');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})};
+$('#bClose').onclick=closeBoard;
+$('#boardBtn').onclick=()=>toggleBoard();
+new ResizeObserver(fitBoard).observe($('#bArea'));
+document.addEventListener('fullscreenchange',()=>setTimeout(fitBoard,50));
+document.addEventListener('paste',e=>{
+  if(!board.open)return;const items=[...(e.clipboardData&&e.clipboardData.items||[])];const im=items.find(i=>i.type.startsWith('image/'));
+  if(im){e.preventDefault();addPicture(im.getAsFile())}
+});
+document.addEventListener('keydown',e=>{
+  if(!board.open||e.altKey)return;
+  const tag=(e.target.tagName||'').toLowerCase();if(tag==='input'||tag==='textarea'||tag==='select')return;
+  const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+  if(mod&&k==='z'){e.preventDefault();e.shiftKey?bRedo():bUndo();return}
+  if(mod&&k==='y'){e.preventDefault();bRedo();return}
+  if(mod)return;
+  const map={p:'pen',h:'hl',e:'erase',k:'laser',t:'text',l:'line',a:'arrow',g:'axes',r:'rect',o:'ellipse'};
+  if(map[k]){e.preventDefault();setTool(map[k])}
+  else if(k==='escape'){e.preventDefault();closeBoard()}
+  else if(k==='delete'||k==='backspace'){e.preventDefault();bClear()}
+  else if(k==='pagedown'||k==='arrowright'){e.preventDefault();goPage(board.cur+1)}
+  else if(k==='pageup'||k==='arrowleft'){e.preventDefault();goPage(board.cur-1)}
+  else if(k==='n'){e.preventDefault();addPage()}
+},true);
+bc.className='t-pen';
+
 async function boot(){
   if(NATIVE){S.sysAudio=false;$('#joinBtn').style.display='';}
   if(IS_ANDROID_WEB)$('#apkBar').classList.add('show');
