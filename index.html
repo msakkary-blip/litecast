@@ -236,6 +236,29 @@ body.islive .cb.liveb{background:#ea4335}
 .cb .cnt.show{display:flex}
 .cb .cnt.dot{background:var(--warn);min-width:9px;width:9px;height:9px;padding:0;top:8px;right:8px}
 body:not(.inses) .cb.inses{display:none}
+/* "students see" switcher */
+.seewrap{position:relative;display:inline-flex}
+#seeMenu{position:absolute;bottom:58px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;display:none;flex-direction:column;gap:2px;min-width:250px;box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:40}
+#seeMenu.show{display:flex}
+#seeMenu .sh{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.7px;padding:6px 10px 4px}
+#seeMenu button{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--text);padding:9px 10px;border-radius:10px;cursor:pointer;font-size:13.5px;text-align:left}
+#seeMenu button:hover{background:var(--panel2)}
+#seeMenu button.on{background:rgba(79,140,255,.16);color:inherit;font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}
+#seeMenu button i{font-style:normal;width:46px;flex:none;text-align:center;font-size:17px;letter-spacing:-2px;white-space:nowrap}
+#seeMenu button span{flex:1}
+#seeMenu button kbd{font-family:inherit;font-size:11px;color:var(--mut)}
+#meView{position:fixed;inset:0;z-index:61;background:#000;display:none}
+#meView.show{display:block}
+#meView video{width:100%;height:100%;object-fit:cover}
+#meView.mirror video{transform:scaleX(-1)}
+#meView .mebar{position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:24px;background:rgba(32,33,36,.85);color:#fff;font-size:12.5px;opacity:.3;transition:opacity .2s}
+#meView .mebar:hover{opacity:1}
+#meView .mebar span{padding:0 6px;color:#bdc1c6}
+#meView .mebar button{border:0;border-radius:18px;padding:7px 12px;background:#3c4043;color:#fff;cursor:pointer;font-size:12.5px}
+#meView .mebar button:hover{background:#5f6368}
+body:not(.inses) .bsee{display:none}
+.bsee .bl{font-size:12px;color:#9aa0ab;margin-right:2px}
+.bsee .bb{letter-spacing:-2px}
 body:not(.islive) #peopleBtn,body:not(.islive) #chatBtn{display:none}
 /* settings & recordings dialogs */
 .setbox{width:min(860px,100%);padding:0;overflow:hidden;display:flex;flex-direction:column}
@@ -449,6 +472,7 @@ html.light .stuscreen video,html.light .item{border-color:var(--line)}
   <div class="cc">
     <button class="cb" id="micToggle" title="Mute / unmute (Alt+M)"></button>
     <button class="cb" id="camToggle" title="Show / hide your face (Alt+C)"></button>
+    <span class="seewrap"><button class="cb inses" id="seeBtn" title="Change what your students see — any time (Alt+1 … Alt+4)"></button><div id="seeMenu"></div></span>
     <button class="cb inses recb" id="recBtn" title="Start / stop recording (Alt+R)"><i class="d"></i><span id="recLbl">Record</span></button>
     <button class="cb inses" id="pauseBtn" disabled title="Pause / resume (Alt+P)"></button>
     <button class="cb" id="pipBtn" title="Keep your camera on top of every app"></button>
@@ -682,12 +706,14 @@ html.light .stuscreen video,html.light .item{border-color:var(--line)}
       <button class="bb" id="bFs" title="Full screen board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
     <span class="bsp"></span>
+    <div class="bgrp nob bsee"><span class="bl">Students see</span><button class="bb" data-see="screencam" title="Screen + me (Alt+1)">🖥️🙂</button><button class="bb" data-see="screen" title="Screen only (Alt+2)">🖥️</button><button class="bb" data-see="cam" title="Just me (Alt+3)">🙂</button></div>
     <span class="bstat" id="bStat"></span>
     <button class="bb cls" id="bClose" title="Close the board and go back to your screen (Esc). Your pages are kept.">✕ Close board</button>
   </div>
   <div class="barea" id="bArea"><canvas id="bCanvas" width="1920" height="1080"></canvas><textarea id="bText" spellcheck="false"></textarea></div>
   <input type="file" id="bFile" accept="image/*" hidden>
 </div>
+<div id="meView"><video id="meVid" autoplay muted playsinline></video><div class="mebar"><span>Students see</span><button data-see="screencam" title="Screen + me (Alt+1, Esc)">🖥️🙂 Screen + me</button><button data-see="screen" title="Screen only (Alt+2)">🖥️ Screen only</button><button data-see="board" title="Board (Alt+4)">🖊 Board</button></div></div>
 <div id="toast"></div>
 <div id="hid"></div>
 
@@ -866,7 +892,7 @@ function draw(){
 /* ---------------- tick ---------------- */
 let lastUi=0;
 function onTick(){
-  if(camSrc)camSrc.idle=!S.camVisible||(S.mode==='screencam'&&S.camStyle==='bubble'&&cap.active&&!NATIVE);
+  if(camSrc)camSrc.idle=!S.camVisible||(S.mode==='screen'&&cap.active)||(S.mode==='screencam'&&S.camStyle==='bubble'&&cap.active&&!NATIVE);
   if(scrSrc&&scrSrc.poll)scrSrc.poll();
   rememberScreen(performance.now());
   if(!document.hidden||cap.active) draw();
@@ -963,7 +989,7 @@ async function startCapture(){
     }
     const vt=displayStream.getVideoTracks()[0];
     try{vt.contentHint='detail'}catch{}
-    vt.addEventListener('ended',onCaptureEnded);
+    const ds0=displayStream;vt.addEventListener('ended',()=>{if(displayStream===ds0)onScreenEnded(false)});
     scrSrc=new FrameSrc(vt);
     if(S.sysAudio&&!displayStream.getAudioTracks().length) toast('No computer sound captured — tick “Also share system audio” next time if you need it.',5000);
   }
@@ -977,7 +1003,7 @@ async function startCapture(){
   if(displayStream&&displayStream.getAudioTracks().length){
     const src=audioCtx.createMediaStreamSource(new MediaStream(displayStream.getAudioTracks())),g=audioCtx.createGain();g.gain.value=0.8;src.connect(g).connect(base);cap.extra.push(src,g);
   }
-  cap.direct=bubble;
+  cap.direct=bubble;cap.startMode=S.mode;
   let vtrack;
   if(cap.direct){
     vtrack=displayStream.getVideoTracks()[0];
@@ -1005,6 +1031,7 @@ function stopCapture(){
   if(cap.vtrack&&!cap.direct)cap.vtrack.stop();
   if(cap.stream)cap.stream.getAudioTracks().forEach(t=>t.stop());
   cap.vtrack=null;cap.stream=null;
+  closeMe();if(see.changed){see.changed=false;if(cap.startMode)S.mode=cap.startMode;renderSettings();syncDevices()}
   setTick(15);$('#side').classList.remove('locked');idleSize();refreshEnableOverlay();updateUi();
 }
 function onCaptureEnded(){
@@ -1208,6 +1235,12 @@ button.g{background:#0f7b4f}button.on{outline:2px solid #4f8cff}
 @keyframes b{50%{opacity:.3}}
 #pcd{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:60px;font-weight:800;background:rgba(0,0,0,.55);z-index:9}
 .off{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#999}
+.seerow{position:absolute;left:0;right:0;bottom:0;display:flex;gap:4px;align-items:center;justify-content:center;padding:6px;background:rgba(0,0,0,.88)}
+body:not(.seeing) .seerow{display:none}body.seeing .bar{display:none}
+body.nocam .seerow{top:0;background:#161920}
+body.cam .bar{flex-wrap:wrap;row-gap:4px}
+.seerow button,.seep button{padding:5px 6px;letter-spacing:-2px}
+.seep{gap:4px}.seep .lbl{font-size:11.5px;color:#97a0b1;margin-right:2px}
 /* ---- class panel ---- */
 body.panel{display:flex;flex-direction:column;overflow:hidden}
 body.panel .ph{display:flex;gap:10px;align-items:center;padding:8px 10px;background:#161920;border-bottom:1px solid #2a2f3b;flex:none}
@@ -1236,12 +1269,15 @@ async function openPip(view){
   if(view)live.view=view;
   if(pipWin){if(view)setPipView(view);pipWin.focus();return}
   const cam=pipHasCam();
-  pipWin=await documentPictureInPicture.requestWindow(live.active&&(live.view==='panel'||!cam)?{width:360,height:620}:(cam?{width:230,height:230}:{width:330,height:56}));
+  pipWin=await documentPictureInPicture.requestWindow(live.active&&(live.view==='panel'||!cam)?{width:360,height:620}:(pipCamShown()?{width:230,height:230}:{width:PIPBAR_W,height:56}));
   pipWin.addEventListener('pagehide',()=>{pipWin=null;updateUi()});
   buildPip();
 }
 function setPipView(v){live.view=v;buildPip();if(!pipWin)return;const panel=live.active&&(v==='panel'||!pipHasCam());try{panel?pipWin.resizeTo(360,live.compact?96:620):pipWin.resizeTo(230,230)}catch(e){}}
 const pipHasCam=()=>S.mode==='screencam'&&S.camStyle==='bubble'&&!NATIVE&&!!camStream;
+// the bubble shrinks to a control bar while students see "Screen only" or "Just me"
+const pipCamShown=()=>pipHasCam()&&!(cap.active&&cap.direct&&(!S.camVisible||see.me));
+const PIPBAR_W=400;
 const escH=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 function buildPip(){
   if(!pipWin)return;const d=pipWin.document;const cam=pipHasCam()||(S.mode!=='screen'&&!live.active&&!!camStream&&!NATIVE);
@@ -1251,7 +1287,8 @@ function buildPip(){
     d.body.className='panel '+S.shape+(S.mirror?' mirror':'')+(live.compact?' compact':'');
     d.body.innerHTML=`<div class="ph">${pcam?'<video class="pcam" id="pv" autoplay muted playsinline></video>':''}
       <div class="phx"><div class="prow"><span class="dot"></span><span class="t" id="pt">00:00</span><span class="pill" id="plive">● LIVE · <span id="pcount">0</span></span><span id="palert"></span></div>
-      <div class="prow"><button id="prec" class="r">● Rec</button><button id="ppause">⏸</button><button id="pmic">🎙</button>${S.mode!=='screen'?'<button id="pcam">🎥</button>':''}<button id="pboard" title="Whiteboard (opens in the LiteCast window)">🖊</button><button id="pcomp" title="Show / hide the class list">${live.compact?'▾':'▴'}</button>${pcam?'<button id="ponly" title="Back to camera only">🎥 only</button>':''}</div></div></div>
+      <div class="prow"><button id="prec" class="r">● Rec</button><button id="ppause">⏸</button><button id="pmic">🎙</button>${S.mode!=='screen'?'<button id="pcam">🎥</button>':''}<button id="pboard" title="Whiteboard (opens in the LiteCast window)">🖊</button><button id="pcomp" title="Show / hide the class list">${live.compact?'▾':'▴'}</button>${pcam?'<button id="ponly" title="Back to camera only">🎥 only</button>':''}</div>
+      <div class="prow seep"><span class="lbl">👁 Students see</span>${SEE.map(o=>`<button data-see="${o.v}" title="${o.lb} (Alt+${o.k})">${o.ic}</button>`).join('')}</div></div></div>
       <div class="pbody">
         <div class="sec" id="pwaitSec"><div class="sh">🚪 Waiting room<span class="sp"></span><button data-act="admitall">Admit all</button></div><div id="pwait"></div></div>
         <div class="sec"><div class="sh">👥 Students<span class="sp"></span><button data-act="muteall">🔇 all</button></div><div id="pstud"></div></div>
@@ -1259,17 +1296,23 @@ function buildPip(){
         <div class="sec"><div class="sh">💬 Chat</div><div class="pchat" id="pchat"></div><form id="pform"><input id="pmsg" placeholder="Message to everyone…" autocomplete="off"><button>Send</button></form></div>
       </div><div id="pcd"></div>`;
     d.getElementById('pcomp').onclick=()=>{live.compact=!live.compact;d.body.classList.toggle('compact',live.compact);d.getElementById('pcomp').textContent=live.compact?'▾':'▴';try{pipWin.resizeTo(360,live.compact?(pcam?96:92):620)}catch(e){}};
-    d.body.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;panelAction(b.dataset.act,b.dataset.id)});
     d.getElementById('pform').addEventListener('submit',e=>{e.preventDefault();const i=d.getElementById('pmsg');const t=i.value.trim();if(t){teacherSay(t);i.value=''}});
     const pc=d.getElementById('pchat');(live.chat||[]).slice(-30).forEach(m=>pipChat(m));
     if(pcam){const v=d.getElementById('pv');v.srcObject=camStream;v.play().catch(()=>{});d.getElementById('ponly').onclick=()=>setPipView('cam')}
   }else{
-    d.body.className=(cam?'cam ':'nocam ')+S.shape+(S.mirror?' mirror':'')+(live.active?' live':'');
-    d.body.innerHTML=(cam?'<video id="pv" autoplay muted playsinline></video><div class="off" id="poff">camera hidden</div>':'')+
-     `<div class="bar"><span class="dot"></span><span class="t" id="pt">00:00</span><button id="prec" class="r">● Rec</button><button id="ppause">⏸</button><button id="pmic">🎙</button>${cam?'<button id="pcam">🎥</button>':''}<button id="pboard" title="Whiteboard (opens in the LiteCast window)">🖊</button>${live.active?'<button id="ppeople" title="Open the class panel (students, chat, waiting room)">👥 <span id="pppl"></span></button>':''}</div><div id="pcd"></div>`;
+    const shown=cam&&(!(cap.active&&cap.direct)||pipCamShown());
+    d.body.className=(shown?'cam ':'nocam ')+S.shape+(S.mirror?' mirror':'')+(live.active?' live':'');
+    d.body.innerHTML=(shown?'<video id="pv" autoplay muted playsinline></video><div class="off" id="poff">camera hidden</div>':'')+
+     `<div class="bar"><span class="dot"></span><span class="t" id="pt">00:00</span><button id="prec" class="r">● Rec</button><button id="ppause">⏸</button><button id="pmic">🎙</button>${cam?'<button id="pcam">🎥</button>':''}<button id="pboard" title="Whiteboard (opens in the LiteCast window)">🖊</button>${cap.active?'<button id="psee" title="Change what students see">👁</button>':''}${live.active?'<button id="ppeople" title="Open the class panel (students, chat, waiting room)">👥 <span id="pppl"></span></button>':''}</div>`+
+     (cap.active?`<div class="seerow">${SEE.map(o=>`<button data-see="${o.v}" title="${o.lb} (Alt+${o.k})">${o.ic}</button>`).join('')}<button data-see="x" title="Close">✕</button></div>`:'')+'<div id="pcd"></div>';
     if(live.active)d.getElementById('ppeople').onclick=()=>setPipView('panel');
-    if(cam){const v=d.getElementById('pv');v.srcObject=camStream;v.play().catch(()=>{})}
+    if(shown){const v=d.getElementById('pv');v.srcObject=camStream;v.play().catch(()=>{})}
+    const ps=d.getElementById('psee');if(ps)ps.onclick=()=>d.body.classList.add('seeing');
   }
+  // one click handler for the whole floating window (class-panel actions + "students see")
+  d.body.onclick=e=>{const sb=e.target.closest('[data-see]');
+    if(sb){d.body.classList.remove('seeing');if(sb.dataset.see!=='x')setSee(sb.dataset.see,true);return}
+    const b=e.target.closest('[data-act]');if(b)panelAction(b.dataset.act,b.dataset.id)};
   d.getElementById('prec').onclick=()=>rec.active?stopRec(true):startRec();
   d.getElementById('ppause').onclick=togglePause;
   d.getElementById('pmic').onclick=toggleMic;
@@ -1313,7 +1356,104 @@ function renderPip(){
 
 /* ---------------- toggles ---------------- */
 function toggleMic(){micMuted=!micMuted;if(cap.micGain)cap.micGain.gain.value=micMuted?0:S.micGain;updateUi();toast(micMuted?'Microphone muted':'Microphone on',1500)}
-function toggleCam(){S.camVisible=!S.camVisible;if(NATIVE){try{NATIVE.bubbleVisible(S.camVisible)}catch(e){}}updateUi()}
+function toggleCam(){S.camVisible=!S.camVisible;if(NATIVE){try{NATIVE.bubbleVisible(S.camVisible)}catch(e){}}if(cap.active&&cap.direct)refreshPip();updateUi()}
+
+/* ---------------- "Students see" — change it any time during a class or a recording ---------------- */
+const SEE=[{v:'screencam',ic:'🖥️🙂',lb:'Screen + me',k:1},{v:'screen',ic:'🖥️',lb:'Screen only',k:2},{v:'cam',ic:'🙂',lb:'Just me',k:3},{v:'board',ic:'🖊',lb:'Board',k:4}];
+const see={busy:false,changed:false,me:false};
+function seeNow(){
+  if(board.open)return 'board';
+  if(cap.active&&cap.direct)return see.me?'cam':S.camVisible?'screencam':'screen';
+  if(cap.active&&cap.override)return 'student';
+  if(S.mode==='screencam'&&!S.camVisible)return 'screen';
+  return S.mode;
+}
+const seeInfo=v=>SEE.find(o=>o.v===v)||{v,ic:'👤',lb:"Student's screen"};
+function clearOverride(){if(!cap.override)return;cap.override=null;const b=$('#stuShow');if(b)b.textContent='📺 Show to class'}
+function closeSeeMenu(){$('#seeMenu').classList.remove('show')}
+async function setSee(v,fromPip){
+  closeSeeMenu();
+  if(see.busy||!SEE.some(o=>o.v===v))return;
+  if(!cap.active){   // before a class: this is the start-screen choice
+    if(v==='board'){toggleBoard(fromPip);return}
+    S.mode=v;save();renderSettings();await syncDevices();if(pipWin)buildPip();updateUi();return;
+  }
+  see.busy=true;
+  try{
+    if(v==='board'){closeMe();openBoard(fromPip);refreshPip();return}
+    if(cap.direct){            // floating-bubble session: students get your real screen
+      if(v==='cam'){if(!camStream)await startCamera();if(!camStream)return;closeBoard();openMe(fromPip)}
+      else{closeMe();closeBoard();S.camVisible=v==='screencam'}
+    }else{                     // normal session: students get the LiteCast picture
+      const nb=NATIVE&&cap.startMode==='screencam';   // Android: camera is busy with the native bubble
+      if(v==='cam'&&!camStream&&nb){toast('In the Android app the camera is busy with the floating bubble. End the class and choose <b>Just me</b> on the start screen.',6000);return}
+      if(v!=='cam'&&!scrSrc){if(!(await addScreen(fromPip)))return}
+      if(v!=='screen'&&!camStream&&!nb){await startCamera();if(!camStream)return}
+      closeBoard();clearOverride();S.mode=v;S.camVisible=true;see.changed=true;
+      if(nb){try{NATIVE.bubbleVisible(v==='screencam')}catch(e){}}
+    }
+    refreshPip();renderPip();
+    toast('Students now see: <b>'+seeInfo(v).lb+'</b>',1800);
+  }finally{see.busy=false;updateUi()}
+}
+// share a screen in the middle of a session (the class started as "Just me")
+async function addScreen(fromPip){
+  if(NATIVE){
+    if(!(await nativeStartScreen())){toast('Screen sharing was cancelled.');return false}
+    scrSrc=new NativeScreenSrc();for(let i=0;i<40&&!scrSrc.w;i++){scrSrc.poll();await sleep(100)}return true;
+  }
+  let ds;
+  try{ds=await navigator.mediaDevices.getDisplayMedia({video:{width:{max:S.w},height:{max:S.h},frameRate:{ideal:S.fps,max:S.fps}},
+    audio:S.sysAudio?{echoCancellation:false,noiseSuppression:false,autoGainControl:false}:false,
+    systemAudio:S.sysAudio?'include':'exclude',selfBrowserSurface:'exclude',surfaceSwitching:'include',monitorTypeSurfaces:'include'})}
+  catch(e){
+    if(e.name==='NotAllowedError'&&/activation|gesture/i.test(e.message)){if(fromPip){try{window.focus()}catch(x){}toast('To pick a screen, click <b>👁</b> in the LiteCast window and choose it there.',6000)}else toast('Please click it again.')}
+    else toast('Screen sharing was cancelled.');
+    return false;
+  }
+  if(!cap.active){ds.getTracks().forEach(t=>t.stop());return false}
+  displayStream=ds;const vt=ds.getVideoTracks()[0];try{vt.contentHint='detail'}catch{}
+  vt.addEventListener('ended',()=>{if(displayStream===ds)onScreenEnded(true)});
+  scrSrc=new FrameSrc(vt);
+  if(ds.getAudioTracks().length&&cap.baseMix&&audioCtx){const src=audioCtx.createMediaStreamSource(new MediaStream(ds.getAudioTracks())),g=audioCtx.createGain();g.gain.value=0.8;src.connect(g).connect(cap.baseMix);cap.extra.push(src,g)}
+  await waitDims(scrSrc);
+  return true;
+}
+// the browser's "Stop sharing" during a live class no longer ends the class — students get your camera
+function onScreenEnded(late){
+  if(!cap.active)return;
+  if(cap.direct||!camStream||(!late&&!live.active)){onCaptureEnded();return}
+  if(scrSrc){scrSrc.stop();scrSrc=null}
+  if(displayStream){displayStream.getTracks().forEach(t=>t.stop());displayStream=null}
+  S.mode='cam';S.camVisible=true;see.changed=true;closeBoard();updateUi();renderPip();
+  toast('Screen sharing stopped — students now see <b>Just me</b>. Choose <b>👁 → Screen</b> to share again.',6000);
+}
+// "Just me" with the floating bubble: your camera fills the LiteCast window (students see your entire screen)
+function openMe(fromPip){
+  const el=$('#meView'),v=$('#meVid');see.me=true;el.classList.add('show');el.classList.toggle('mirror',!!S.mirror);
+  if(v.srcObject!==camStream)v.srcObject=camStream;v.play().catch(()=>{});
+  if(fromPip){try{window.focus()}catch(e){}}
+  if(el.requestFullscreen&&!document.fullscreenElement)el.requestFullscreen().catch(()=>{});
+  let surf='';try{surf=displayStream.getVideoTracks()[0].getSettings().displaySurface||''}catch(e){}
+  if(surf&&surf!=='monitor')toast('⚠ You are sharing one window, so students cannot see this. To use <b>Just me</b> with the floating bubble, share your <b>Entire screen</b>.',8000);
+  else if(!see.toldMe){see.toldMe=true;toast('Your camera now fills the screen. Keep this window in front — <b>Esc</b> or ✕ goes back.',4500)}
+}
+function closeMe(){
+  if(!see.me)return;see.me=false;const el=$('#meView');el.classList.remove('show');$('#meVid').srcObject=null;
+  if(document.fullscreenElement===el)document.exitFullscreen().catch(()=>{});
+}
+// rebuild the floating window and give it the right size for what it now shows
+function refreshPip(){
+  if(!pipWin)return;buildPip();
+  const panel=live.active&&(live.view==='panel'||!pipHasCam());
+  try{panel?pipWin.resizeTo(360,live.compact?96:620):pipCamShown()?pipWin.resizeTo(230,230):pipWin.resizeTo(PIPBAR_W,56)}catch(e){}
+}
+$('#seeMenu').innerHTML='<div class="sh">Students see</div>'+SEE.map(o=>`<button data-see="${o.v}"><i>${o.ic}</i><span>${o.lb}</span><kbd>Alt+${o.k}</kbd></button>`).join('');
+$('#seeBtn').onclick=e=>{e.stopPropagation();$('#seeMenu').classList.toggle('show')};
+$('#seeMenu').addEventListener('click',e=>{const b=e.target.closest('[data-see]');if(b)setSee(b.dataset.see)});
+document.addEventListener('click',e=>{if(!e.target.closest('.seewrap'))closeSeeMenu()});
+document.addEventListener('click',e=>{const b=e.target.closest('#board [data-see],#meView [data-see]');if(b)setSee(b.dataset.see)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(see.me){e.preventDefault();setSee('screencam')}closeSeeMenu()}});
 
 /* ---------------- UI ---------------- */
 const cbx=(el,ic,lb)=>{if(!el)return;const k=ic+'|'+lb;if(el.dataset.k!==k){el.dataset.k=k;el.innerHTML='<i>'+ic+'</i><span>'+lb+'</span>'}};
@@ -1331,6 +1471,9 @@ function updateUi(){
   cbx($('#micToggle'),micMuted||!S.micOn?'🔇':'🎙',micMuted?'Muted':S.micOn?'Mic':'Mic off');$('#micToggle').classList.toggle('off',micMuted||!S.micOn);
   cbx($('#pipBtn'),'⧉','Float');$('#pipBtn').classList.toggle('on',!!pipWin);
   cbx($('#boardBtn'),'🖊','Board');$('#boardBtn').classList.toggle('on',board.open);
+  {const cur=seeNow();cbx($('#seeBtn'),'👁',seeInfo(cur).lb+' ▾');$$('[data-see]').forEach(b=>b.classList.toggle('on',b.dataset.see===cur));
+   if(pipWin)pipWin.document.querySelectorAll('[data-see]').forEach(b=>b.classList.toggle('on',b.dataset.see===cur));
+   if(see.me){const mv=$('#meVid');if(camStream&&mv.srcObject!==camStream){mv.srcObject=camStream;mv.play().catch(()=>{})}}}
   if(board.open){const st=$('#bStat'),on=rec.active||live.active;st.classList.toggle('show',on);
     if(on)st.textContent=(live.active?'● LIVE · '+live.viewers.size+(live.viewers.size===1?' student':' students'):'')+(live.active&&rec.active?' · ':'')+(rec.active?(rec.paused?'⏸ ':'● REC ')+t:'');
     const sb=$('#bShot');if(sb)sb.disabled=!(cap.active&&scrSrc)&&!board.away}
@@ -1427,6 +1570,7 @@ document.addEventListener('keydown',e=>{
   if(!e.altKey)return;const k=e.key.toLowerCase();
   if(k==='r'){e.preventDefault();rec.active?stopRec(true):startRec()}else if(k==='p'){e.preventDefault();togglePause()}
   else if(k==='c'){e.preventDefault();toggleCam()}else if(k==='l'){e.preventDefault();$('#liveBtn').click()}else if(k==='m'){e.preventDefault();toggleMic()}else if(k==='b'){e.preventDefault();toggleBoard()}
+  else if(/^[1-4]$/.test(e.key)){e.preventDefault();setSee(SEE[+e.key-1].v)}
 });
 $('#joinBtn').onclick=()=>{
   const v=prompt('Paste the class link (or the class ID) your teacher sent:');if(!v)return;
