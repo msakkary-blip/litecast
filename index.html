@@ -257,7 +257,7 @@ body:not(.inses) .cb.inses{display:none}
 #meView .mebar button{border:0;border-radius:18px;padding:7px 12px;background:#3c4043;color:#fff;cursor:pointer;font-size:12.5px}
 #meView .mebar button:hover{background:#5f6368}
 body:not(.inses) .bsee{display:none}
-.bsee .bl{font-size:12px;color:#9aa0ab;margin-right:2px}
+.bsee .bl{font-size:12px;color:#5f6368;margin-right:2px}
 .bsee .bb{letter-spacing:-2px}
 body:not(.islive) #peopleBtn,body:not(.islive) #chatBtn{display:none}
 /* settings & recordings dialogs */
@@ -368,33 +368,34 @@ html.light .stuscreen video,html.light .item{border-color:var(--line)}
 .themes .sw.d{background:#0e1015}.themes .sw.d i{background:#3c4043}
 .themes .sw i.r{background:#ea4335}
 /* ---------------- whiteboard ---------------- */
-#board{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:#2a2d33;color:#e9ebf1;user-select:none;-webkit-user-select:none}
+#board{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:#ffffff;color:#3c4043;user-select:none;-webkit-user-select:none}
 #board.show{display:flex}
-.bbar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;padding:5px 8px;background:#1b1e24;border-bottom:1px solid #2f3440}
-.bgrp{display:flex;align-items:center;gap:3px;padding:0 7px;border-right:1px solid #333845}
+.bbar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;padding:3px 6px;background:#f8f9fa;border-bottom:1px solid #dadce0}
+.bgrp{display:flex;align-items:center;gap:2px;padding:0 6px;border-right:1px solid #dadce0}
 .bgrp.nob{border-right:0}
-.bb{border:0;background:transparent;color:#e9ebf1;min-width:38px;height:38px;border-radius:9px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;white-space:nowrap}
+.bb{border:0;background:transparent;color:#3c4043;min-width:36px;height:36px;border-radius:9px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;white-space:nowrap}
 .bb svg{width:21px;height:21px;flex:none}
-.bb:hover{background:#2b303b}
-.bb.on{background:#8ab4f8;color:#202124}
+.bb:hover{background:#e8eaed}
+.bb.on{background:#d2e3fc;color:#174ea6}
 .bb:disabled{opacity:.35;cursor:not-allowed;background:transparent}
-.bb.cls{background:#3c4043;padding:0 13px;font-weight:600}
+.bb.cls{background:#e8eaed;padding:0 13px;font-weight:600;color:#202124}
 .bb.cls:hover{background:#ea4335;color:#fff}
-.bsw{width:24px;height:24px;border-radius:50%;border:2px solid #4a505c;cursor:pointer;padding:0;flex:none}
-.bsw.on{outline:2px solid #8ab4f8;outline-offset:2px;border-color:#fff}
+.bsw{width:24px;height:24px;border-radius:50%;border:2px solid #c4c7c5;cursor:pointer;padding:0;flex:none}
+.bsw.on{outline:2px solid #1a73e8;outline-offset:2px;border-color:#fff}
 #bColor{width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer;border-radius:50%}
 .bsz i{display:block;border-radius:50%;background:currentColor}
 .bpg{font-variant-numeric:tabular-nums;font-size:13px;min-width:46px;text-align:center}
-#bBg{width:auto;background:#262a33;border:1px solid #363c48;color:#e9ebf1;border-radius:8px;padding:6px 6px;font-size:12.5px;height:34px}
+#bBg{width:auto;background:#fff;border:1px solid #dadce0;color:#3c4043;border-radius:8px;padding:6px 6px;font-size:12.5px;height:34px}
 .bsp{flex:1}
 .bstat{font-size:12px;font-weight:700;padding:4px 10px;border-radius:14px;background:#b42318;color:#fff;margin-right:8px;display:none;white-space:nowrap}
 .bstat.show{display:inline-block}
-.barea{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#bCanvas{display:block;box-shadow:0 4px 28px rgba(0,0,0,.45);touch-action:none;cursor:crosshair;background:#fff}
+.barea{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;transition:background .2s}
+#bCanvas{display:block;box-shadow:0 0 0 1px rgba(60,64,67,.14);touch-action:none;cursor:crosshair;background:#fff}
 #bCanvas.t-text{cursor:text}#bCanvas.t-laser{cursor:none}#bCanvas.t-erase{cursor:cell}
 #bText{position:absolute;display:none;margin:0;border:1.5px dashed #4f8cff;outline:none;padding:0;resize:none;overflow:hidden;background:rgba(255,255,255,.55);font-family:"Segoe UI",system-ui,sans-serif;line-height:1.25;white-space:pre;z-index:2;min-width:40px}
 #bText.dark{background:rgba(0,0,0,.35)}
-@media(max-width:1000px){.bb{min-width:34px;height:34px;padding:0 6px}.bgrp{padding:0 4px}.bb .bl{display:none}}
+@media(max-width:2100px){.bb .bl,.bsee .bl{display:none}.bgrp{padding:0 4px}}
+@media(max-width:1000px){.bb{min-width:32px;height:32px;padding:0 5px}.bgrp{padding:0 3px}}
 </style>
 </head>
 <body>
@@ -2120,7 +2121,7 @@ function viewerMain(classId,iceParam){
 /* =====================================================================
    WHITEBOARD  — drawn straight into the video students see and the recording
    ===================================================================== */
-const BW=1920,BH=1080;
+const BW=1920;let BH=1080;   // page height follows the shape of the board area, so the page fills it
 const BGCOL={white:'#ffffff',grid:'#ffffff',lines:'#ffffff',chalk:'#1f3a2e'};
 const BCOLORS=['#111111','#1a56db','#e02424','#0e9f6e','#ff8a00','#7e3af2','#ffffff'];
 const mkCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -2300,12 +2301,13 @@ function bUi(){
   $$('#bTools [data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===board.tool));
   $$('#bColors .bsw').forEach(b=>b.classList.toggle('on',b.dataset.c===board.color));
   $('#bColor').value=/^#[0-9a-f]{6}$/i.test(board.color)?board.color:'#111111';
-  $$('#bSizes [data-size]').forEach(b=>{b.classList.toggle('on',+b.dataset.size===board.size);b.style.color=board.color==='#ffffff'?'#e9ebf1':board.color});
+  $$('#bSizes [data-size]').forEach(b=>{b.classList.toggle('on',+b.dataset.size===board.size);b.style.color=board.color==='#ffffff'?'#9aa0a6':board.color});
   $('#bUndo').disabled=!p.items.length;$('#bRedo').disabled=!p.redo.length;
   $('#bClear').disabled=!p.items.length||p.items[p.items.length-1].t==='clear';
   $('#bPage').textContent=(board.cur+1)+' / '+board.pages.length;
   $('#bPrev').disabled=board.cur===0;$('#bNext').disabled=board.cur>=board.pages.length-1;
   $('#bBg').value=p.bg;
+  $('#bArea').style.background=p.img?'#ffffff':(BGCOL[p.bg]||'#ffffff');   // the area around the page takes the page colour
   $('#bShot').disabled=!(cap.active&&scrSrc)&&!board.away;
 }
 function setBg(v){
@@ -2353,7 +2355,10 @@ async function saveBoard(){
 
 /* ---- open / close ---- */
 function fitBoard(){
-  if(!board.open)return;const a=$('#bArea'),aw=a.clientWidth-20,ah=a.clientHeight-20;if(aw<50||ah<50)return;
+  if(!board.open)return;const a=$('#bArea'),aw=a.clientWidth-2,ah=a.clientHeight-2;if(aw<50||ah<50)return;
+  // page = same shape as the free area (between 20:9 and 4:3), so there is no empty band around it
+  const nh=Math.max(864,Math.min(1440,Math.round(BW*ah/aw/2)*2));
+  if(Math.abs(nh-BH)>6&&!board.drawing){commitText();BH=nh;for(const c of [board.ink,board.live,board.bgc,board.out])c.height=BH;renderBoard()}
   const k=Math.min(aw/BW,ah/BH);bc.style.width=Math.floor(BW*k)+'px';bc.style.height=Math.floor(BH*k)+'px';
 }
 function openBoard(fromPip){
